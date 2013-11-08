@@ -1,0 +1,42 @@
+From 6c960d843fe2e3d56d10ed6dd145c4fcb6db0165 Mon Sep 17 00:00:00 2001
+From: Rui Matos <tiagomatos@gmail.com>
+Date: Fri, 8 Nov 2013 11:34:55 +0100
+Subject: [PATCH 5/6] tweak_shell_extensions.py: Load extension after
+ installing it
+
+---
+ gtweak/tweaks/tweak_shell_extensions.py | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/gtweak/tweaks/tweak_shell_extensions.py b/gtweak/tweaks/tweak_shell_extensions.py
+index e3ef7b6..e69b92f 100644
+--- a/gtweak/tweaks/tweak_shell_extensions.py
++++ b/gtweak/tweaks/tweak_shell_extensions.py
+@@ -173,7 +173,10 @@ class _ShellExtensionInstallerTweak(Tweak):
+                                     "/".join(fragment),
+                                     os.path.join(self._shell.EXTENSION_DIR, extension_uuid))
+ 
+-                if ok:
++                try:
++                    if not ok:
++                        raise Exception()
++
+                     if updated:
+                         verb = _("%s extension updated successfully") % extension_uuid
+                     else:
+@@ -185,9 +188,11 @@ class _ShellExtensionInstallerTweak(Tweak):
+                             _("Restart"),
+                             self._shell.restart)
+                     else:
++                        if not self._shell.extensions_proxy.LoadUserExtension('(s)', extension_uuid):
++                            raise Exception()
+                         self.notify_info(verb)
+ 
+-                else:
++                except:
+                     self.notify_error(_("Error installing extension"))
+ 
+ 
+-- 
+1.8.3.1
+
