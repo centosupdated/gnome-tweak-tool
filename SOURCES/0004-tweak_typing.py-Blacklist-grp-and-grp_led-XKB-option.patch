@@ -1,0 +1,29 @@
+From 2354977e8f5c20a39c5aa469816c0a8772733061 Mon Sep 17 00:00:00 2001
+From: Rui Matos <tiagomatos@gmail.com>
+Date: Fri, 6 Dec 2013 15:31:41 +0100
+Subject: [PATCH 4/5] tweak_typing.py: Blacklist grp and grp_led XKB options
+
+grp is handled in gnome-control-center and grp_led is unsupportable
+with the way we handle keyboard layouts in GNOME.
+---
+ gtweak/tweaks/tweak_typing.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/gtweak/tweaks/tweak_typing.py b/gtweak/tweaks/tweak_typing.py
+index 556713e..33dfea1 100644
+--- a/gtweak/tweaks/tweak_typing.py
++++ b/gtweak/tweaks/tweak_typing.py
+@@ -109,8 +109,8 @@ class TypingTweakGroup(TweakGroup):
+ 
+     XKB_GSETTINGS_SCHEMA = "org.gnome.desktop.input-sources"
+     XKB_GSETTINGS_NAME = "xkb-options"
+-    # These are configurable in gnome-control-center
+-    XKB_OPTIONS_BLACKLIST = {"lv3","Compose key"}
++    # These are configurable in gnome-control-center. grp_led is unsupported
++    XKB_OPTIONS_BLACKLIST = {"lv3","Compose key","grp","grp_led"}
+ 
+     def __init__(self):
+         TweakGroup.__init__(self, TWEAK_GROUP_TYPING)
+-- 
+1.8.3.1
+

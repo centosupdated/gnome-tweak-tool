@@ -2,7 +2,7 @@
 
 Name:           gnome-tweak-tool
 Version:        3.8.1
-Release:        4%{?dist}
+Release:        7%{?dist}
 Summary:        A tool to customize advanced GNOME 3 options
 
 License:        GPLv3
@@ -18,6 +18,13 @@ Patch4:         0003-Add-a-way-to-reload-tweaks-when-there-are-changes-af.patch
 Patch5:         0004-Add-tweaks-for-shell-extensions-installed-after-star.patch
 Patch6:         0005-tweak_shell_extensions.py-Load-extension-after-insta.patch
 Patch7:         0006-Prevent-SESSION_MODE-extensions-from-being-enabled-d.patch
+Patch8:         0001-tweakmodel.py-Match-substrings-in-search-too.patch
+Patch9:         0002-GSettingsFontButtonTweak-filter-out-fonts-that-gtk-3.patch
+Patch10:        0003-tweak_font.py-Remove-document-font-tweak-since-nothi.patch
+Patch11:        0004-tweak_typing.py-Blacklist-grp-and-grp_led-XKB-option.patch
+Patch12:        0005-tweakview.py-Remove-and-re-add-all-tweaks-on-tweak-r.patch
+Patch13:        0001-Add-a-tweak-to-ignore-systemd-s-default-lid-switch-a.patch
+Patch14:        0001-Fix-autogen-and-configure-with-latest-gnome-common.patch
 
 BuildArch:      noarch
 BuildRequires:  GConf2
@@ -57,7 +64,15 @@ Features:
 %patch5 -p1
 %patch6 -p1
 %patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
+%patch14 -p1
 
+autoreconf -i -f
 
 %build
 PYTHON=%{__python}
@@ -102,9 +117,24 @@ fi
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/%{name}/
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
+%{_libexecdir}/%{name}-lid-inhibitor
 
 
 %changelog
+* Mon Feb  3 2014 Rui Matos <rmatos@redhat.com> - 3.8.1-7
+- Resolves: rhbz#1001511 - Power Management: suspend when laptop lid close should be easily configurable
+- Add an upstream patch to fix intltool and gettext brokenness
+
+* Mon Jan  6 2014 Rui Matos <rmatos@redhat.com> - 3.8.1-6
+- Resolves: rhbz#1036226 - Search part of words does not work in gnome-tweak-tool
+- Resolves: rhbz#1037620 - Default/Document font set to italic shows normal font
+- Resolves: rhbz#1038003 - Some shortcuts for changing layout does not work
+- Resolves: rhbz#1038116 - "Use keyboard LED to show alternative layout" option does not light up selected LED
+- Resolves: rhbz#1037831 - Extension installed via website is shown in gnome-tweak-tool in wrong order in the real time
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.8.1-5
+- Mass rebuild 2013-12-27
+
 * Fri Nov  8 2013 Rui Matos <rmatos@redhat.com> - 3.8.1-4
 - Resolves: rhbz#1017208 - Restart button in gnome-tweak-tool does not restart gnome-shell
 - Resolves: rhbz#1016144 - User should not change state of Classic Mode extensions in gnome-tweak-tool

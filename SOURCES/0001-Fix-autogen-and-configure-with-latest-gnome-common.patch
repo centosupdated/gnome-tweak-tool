@@ -1,0 +1,50 @@
+From decc711addbfe4de8690624f009cff0e0479b79c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Se=C3=A1n=20de=20B=C3=BArca?= <leftmostcat@gmail.com>
+Date: Fri, 30 Aug 2013 14:38:08 -0600
+Subject: [PATCH] Fix autogen and configure with latest gnome-common
+
+Side-by-side use of AM_GNU_GETTEXT and IT_PROG_INTLTOOL is not
+supported. Additionally, it is necessary to specify an explicit macro
+directory.
+
+https://bugzilla.gnome.org/show_bug.cgi?id=707154
+---
+ Makefile.am  | 2 +-
+ configure.ac | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/Makefile.am b/Makefile.am
+index 181bff2..804f85a 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -27,4 +27,4 @@ DISTCLEANFILES = \
+ 
+ SUBDIRS = data po
+ 
+-ACLOCAL_AMFLAGS = -I m4
++ACLOCAL_AMFLAGS = -I m4 ${ACLOCAL_FLAGS}
+diff --git a/configure.ac b/configure.ac
+index 8baa112..7f56409 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -2,6 +2,8 @@ AC_INIT([gnome-tweak-tool], [3.8.1], [john.stowers@gmail.com])
+ 
+ AM_INIT_AUTOMAKE([foreign tar-ustar dist-xz no-dist-gzip])
+ 
++AC_CONFIG_MACRO_DIR([m4])
++
+ AM_PATH_PYTHON([2.6])
+ GLIB_GSETTINGS
+ 
+@@ -18,8 +20,6 @@ if test "$GCONFTOOL" = no ; then
+ fi
+ 
+ IT_PROG_INTLTOOL([0.40.0])
+-AM_GNU_GETTEXT([external])
+-AM_GNU_GETTEXT_VERSION([0.17])
+ GETTEXT_PACKAGE=gnome-tweak-tool
+ AC_SUBST(GETTEXT_PACKAGE)
+ AC_DEFINE_UNQUOTED(GETTEXT_PACKAGE,"$GETTEXT_PACKAGE", [GETTEXT package name])
+-- 
+1.8.3.1
+

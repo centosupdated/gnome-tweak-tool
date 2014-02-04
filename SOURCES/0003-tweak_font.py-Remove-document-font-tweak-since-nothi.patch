@@ -1,0 +1,25 @@
+From c324084201e148aa9e2dda83ee1c94ed025a6916 Mon Sep 17 00:00:00 2001
+From: Rui Matos <tiagomatos@gmail.com>
+Date: Fri, 6 Dec 2013 14:43:23 +0100
+Subject: [PATCH 3/5] tweak_font.py: Remove document font tweak since nothing
+ honors it
+
+---
+ gtweak/tweaks/tweak_font.py | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/gtweak/tweaks/tweak_font.py b/gtweak/tweaks/tweak_font.py
+index 1ace035..e361496 100644
+--- a/gtweak/tweaks/tweak_font.py
++++ b/gtweak/tweaks/tweak_font.py
+@@ -23,7 +23,6 @@ from gtweak.widgets import GSettingsSpinButtonTweak, GSettingsFontButtonTweak, G
+ TWEAKS = (
+     GSettingsSpinButtonTweak("org.gnome.desktop.interface", "text-scaling-factor", adjustment_step=0.1, digits=1, group_name=TWEAK_GROUP_FONTS),
+     GSettingsFontButtonTweak("org.gnome.desktop.interface", "font-name", group_name=TWEAK_GROUP_FONTS),
+-    GSettingsFontButtonTweak("org.gnome.desktop.interface", "document-font-name", group_name=TWEAK_GROUP_FONTS),
+     GSettingsFontButtonTweak("org.gnome.desktop.interface", "monospace-font-name", group_name=TWEAK_GROUP_FONTS),
+     GSettingsFontButtonTweak("org.gnome.desktop.wm.preferences", "titlebar-font", group_name=TWEAK_GROUP_FONTS),
+     GSettingsComboTweak("org.gnome.settings-daemon.plugins.xsettings", "hinting",
+-- 
+1.8.3.1
+
