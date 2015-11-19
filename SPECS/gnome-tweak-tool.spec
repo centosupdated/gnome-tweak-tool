@@ -1,39 +1,35 @@
 %global major_version %%(cut -d "." -f 1-2 <<<%{version})
 
 Name:           gnome-tweak-tool
-Version:        3.8.1
-Release:        7%{?dist}
+Version:        3.14.3
+Release:        2%{?dist}
 Summary:        A tool to customize advanced GNOME 3 options
 
 License:        GPLv3
 URL:            http://live.gnome.org/GnomeTweakTool
 Source0:        http://ftp.gnome.org/pub/gnome/sources/%{name}/%{major_version}/gnome-tweak-tool-%{version}.tar.xz
 
-Patch0:         0001-gtweak-tweakmodel.py-Fix-search.patch
-Patch1:         0001-tweak_typing.py-Make-sure-we-display-all-the-text-in.patch
-
-Patch2:         0001-tweak_shell_extensions.py-Offer-to-restart-the-shell.patch
-Patch3:         0002-tweak_shell_extensions.py-Disable-widget-if-extensio.patch
-Patch4:         0003-Add-a-way-to-reload-tweaks-when-there-are-changes-af.patch
-Patch5:         0004-Add-tweaks-for-shell-extensions-installed-after-star.patch
-Patch6:         0005-tweak_shell_extensions.py-Load-extension-after-insta.patch
-Patch7:         0006-Prevent-SESSION_MODE-extensions-from-being-enabled-d.patch
-Patch8:         0001-tweakmodel.py-Match-substrings-in-search-too.patch
-Patch9:         0002-GSettingsFontButtonTweak-filter-out-fonts-that-gtk-3.patch
-Patch10:        0003-tweak_font.py-Remove-document-font-tweak-since-nothi.patch
-Patch11:        0004-tweak_typing.py-Blacklist-grp-and-grp_led-XKB-option.patch
-Patch12:        0005-tweakview.py-Remove-and-re-add-all-tweaks-on-tweak-r.patch
-Patch13:        0001-Add-a-tweak-to-ignore-systemd-s-default-lid-switch-a.patch
-Patch14:        0001-Fix-autogen-and-configure-with-latest-gnome-common.patch
+Patch1:   0001-xkb-Blacklist-grp-and-grp_led-XKB-options.patch
+Patch2:   0002-xkb-Switch-to-expanders-and-radio-buttons-instead-of.patch
+Patch3:   0003-AutostartFile-add-support-to-create-a-user-autostart.patch
+Patch4:   0004-Add-a-way-to-inhibit-systemd-s-default-behavior-on-l.patch
+Patch5:   0005-gshellwrapper-Add-missing-extension-state-and-type.patch
+Patch6:   0006-gshellwrapper-Proxy-the-extension-status-changed-sig.patch
+Patch7:   0007-shell_extensions-Add-remove-tweaks-as-extensions-are.patch
+Patch8:   0008-shell_extensions-Add-a-sort-func-to-keep-the-list-or.patch
+Patch9:   0009-ExtensionInstaller-load-extension-after-installing-i.patch
+Patch10:   0010-shell_extensions-SESSION_MODE-extensions-can-t-be-en.patch
+Patch11:   0011-GSettingsFontButtonTweak-filter-out-fonts-that-gtk-3.patch
+Patch12:   0012-font-Remove-document-font-tweak-since-nothing-honors.patch
+Patch13:   0001-Avoid-GSettings-aborting-when-missing-classic-overri.patch
 
 BuildArch:      noarch
-BuildRequires:  GConf2
 BuildRequires:  intltool
 BuildRequires:  pkgconfig(gsettings-desktop-schemas)
+BuildRequires:  pkgconfig(gtk+-3.0)
 BuildRequires:  pkgconfig(pygobject-3.0)
 BuildRequires:  desktop-file-utils
 Requires:       gnome-shell
-Requires:       nautilus
 Requires:       pygobject3
 
 %description
@@ -56,7 +52,6 @@ Features:
 
 %prep
 %setup -q
-%patch0 -p1
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
@@ -70,7 +65,6 @@ Features:
 %patch11 -p1
 %patch12 -p1
 %patch13 -p1
-%patch14 -p1
 
 autoreconf -i -f
 
@@ -88,11 +82,13 @@ make install DESTDIR=$RPM_BUILD_ROOT
 
 sed -i '1s|^#!/usr/bin/env python|#!%{__python}|' $RPM_BUILD_ROOT%{_bindir}/%{name}
 
-# Leave the desktop file validation, but don't return an error value ("Phanteon"
-# value not supported yet in "OnlyShowIn" key by validator)
-desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/%{name}.desktop || true
-
 %find_lang %{name}
+
+
+%check
+# Leave the desktop file validation, but don't return an error value ("Phanteon"
+# value not supported yet by validator in "OnlyShowIn" key)
+desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/%{name}.desktop || true
 
 
 %post
@@ -114,6 +110,7 @@ fi
 %doc AUTHORS COPYING NEWS README
 %{_bindir}/%{name}
 %{python_sitelib}/gtweak/
+%{_datadir}/appdata/%{name}.appdata.xml
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/%{name}/
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
@@ -121,34 +118,56 @@ fi
 
 
 %changelog
-* Mon Feb  3 2014 Rui Matos <rmatos@redhat.com> - 3.8.1-7
-- Resolves: rhbz#1001511 - Power Management: suspend when laptop lid close should be easily configurable
-- Add an upstream patch to fix intltool and gettext brokenness
+* Fri Aug 28 2015 Rui Matos <rmatos@redhat.com> - 3.14.3-2
+- Fix a crash when classic session gsettings schema isn't available
+Resolves: #1256644
 
-* Mon Jan  6 2014 Rui Matos <rmatos@redhat.com> - 3.8.1-6
-- Resolves: rhbz#1036226 - Search part of words does not work in gnome-tweak-tool
-- Resolves: rhbz#1037620 - Default/Document font set to italic shows normal font
-- Resolves: rhbz#1038003 - Some shortcuts for changing layout does not work
-- Resolves: rhbz#1038116 - "Use keyboard LED to show alternative layout" option does not light up selected LED
-- Resolves: rhbz#1037831 - Extension installed via website is shown in gnome-tweak-tool in wrong order in the real time
+* Sat Apr 11 2015 Kalev Lember <kalevlember@gmail.com> - 3.14.3-1
+- Update to 3.14.3
 
-* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.8.1-5
-- Mass rebuild 2013-12-27
+* Fri Nov 14 2014 Kalev Lember <kalevlember@gmail.com> - 3.14.2-1
+- Update to 3.14.2
 
-* Fri Nov  8 2013 Rui Matos <rmatos@redhat.com> - 3.8.1-4
-- Resolves: rhbz#1017208 - Restart button in gnome-tweak-tool does not restart gnome-shell
-- Resolves: rhbz#1016144 - User should not change state of Classic Mode extensions in gnome-tweak-tool
+* Tue Sep 23 2014 Kalev Lember <kalevlember@gmail.com> - 3.14.0-1
+- Update to 3.14.0
 
-* Tue Nov  5 2013 Rui Matos <rmatos@redhat.com> - 3.8.1-3
-- Resolves: rhbz#998547 - Descriptions in drop-down lists don't fit in window
-- Resolves: rhbz#1014796 - Search does not work in gnome-tweak-tool
+* Wed Sep 17 2014 Kalev Lember <kalevlember@gmail.com> - 3.13.92-1
+- Update to 3.13.92
 
-* Fri Nov  1 2013 Rui Matos <rmatos@redhat.com>
-- Resolves: rhbz#987021 - avoid shebang with /usr/bin/env
+* Sat Jun 07 2014 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 3.12.0-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_21_Mass_Rebuild
 
-* Sat Sep 14 2013 Mohamed El Morabity <melmorabity@fedoraproject.org> - 3.8.1-2
-- Drop gnome-tweak-tool-3.8.0-shell_themes.patch patch, since theme search is
-  fixed with GS user theme extension 3.8.4
+* Thu Mar 27 2014 Mohamed El Morabity <melmorabity@fedoraproject.org> - 3.12.0-1
+- Update to 3.12.0
+
+* Wed Nov 20 2013 Mohamed El Morabity <melmorabity@fedoraproject.org> - 3.10.1-2
+- Drop now useless dependency on Nautilus (RHBZ #1030449)
+
+* Wed Nov 13 2013 Richard Hughes <rhughes@redhat.com> - 3.10.1-1
+- Update to 3.10.1
+
+* Sat Oct 19 2013 Mohamed El Morabity <melmorabity@fedoraproject.org> - 3.10.0-2
+- Fix extension update checks
+- Fix RHBZ #1017801
+
+* Wed Sep 25 2013 Mohamed El Morabity - 3.10.0-1
+- Update to 3.10.0
+
+* Thu Sep 19 2013 Mohamed El Morabity <melmorabity@fedoraproject.org> - 3.9.92-1
+- Update to 3.9.92
+
+* Wed Sep 04 2013 Mohamed El Morabity <melmorabity@fedoraproject.org> - 3.9.91-1
+- Update to 3.9.91
+
+* Thu Aug 22 2013 Kalev Lember <kalevlember@gmail.com> - 3.9.90.1-1
+- Update to 3.9.90.1
+
+* Thu Aug 22 2013 Adam Williamson <awilliam@redhat.com> - 3.9.90-1
+- bump to latest version
+- drop shell_themes.patch as #703760 is marked FIXED
+
+* Sat Aug 03 2013 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 3.8.1-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_20_Mass_Rebuild
 
 * Tue Jul 23 2013 Mohamed El Morabity <melmorabity@fedoraproject.org> - 3.8.1-1
 - Update to 3.8.1

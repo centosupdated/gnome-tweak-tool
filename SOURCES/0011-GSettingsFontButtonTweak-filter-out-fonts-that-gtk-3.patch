@@ -1,7 +1,7 @@
-From cb62f0c8a85010fecefc602178e9ed99640c827e Mon Sep 17 00:00:00 2001
+From d20a3748934b979d63fa061f1afa7b9f452c8474 Mon Sep 17 00:00:00 2001
 From: Rui Matos <tiagomatos@gmail.com>
 Date: Thu, 5 Dec 2013 23:07:41 +0100
-Subject: [PATCH 2/5] GSettingsFontButtonTweak: filter out fonts that gtk+ 3
+Subject: [PATCH 11/12] GSettingsFontButtonTweak: filter out fonts that gtk+ 3
  doesn't honor
 
 ---
@@ -9,12 +9,12 @@ Subject: [PATCH 2/5] GSettingsFontButtonTweak: filter out fonts that gtk+ 3
  1 file changed, 12 insertions(+)
 
 diff --git a/gtweak/widgets.py b/gtweak/widgets.py
-index 072081e..f7abd99 100644
+index fb016fe..38a50f3 100644
 --- a/gtweak/widgets.py
 +++ b/gtweak/widgets.py
-@@ -174,7 +174,19 @@ class GSettingsFontButtonTweak(_GSettingsTweak):
-     def __init__(self, schema_name, key_name, **options):
-         _GSettingsTweak.__init__(self, schema_name, key_name, **options)
+@@ -284,7 +284,19 @@ class GSettingsFontButtonTweak(Gtk.Box, _GSettingsTweak, _DependableMixin):
+         Gtk.Box.__init__(self, orientation=Gtk.Orientation.HORIZONTAL)
+         _GSettingsTweak.__init__(self, name, schema_name, key_name, **options)
  
 +        def font_filter(family, face, data):
 +            desc = face.describe()
@@ -30,8 +30,8 @@ index 072081e..f7abd99 100644
 +        if key_name == "font-name":
 +            w.set_filter_func(font_filter, None)
          self.settings.bind(key_name, w, "font-name", Gio.SettingsBindFlags.DEFAULT)
-         self.widget = build_label_beside_widget(self.name, w)
+         build_label_beside_widget(name, w, hbox=self)
          self.widget_for_size_group = w
 -- 
-1.8.3.1
+2.3.6
 
