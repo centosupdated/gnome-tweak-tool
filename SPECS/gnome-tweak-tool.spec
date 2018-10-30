@@ -1,84 +1,58 @@
 %global gsettings_desktop_schemas_version 3.21.2
+%global name_new gnome-tweaks
 
 %global major_version %%(cut -d "." -f 1-2 <<<%{version})
 
 Name:           gnome-tweak-tool
-Version:        3.22.0
+Version:        3.28.1
 Release:        2%{?dist}
-Summary:        A tool to customize advanced GNOME 3 options
+Summary:        Customize advanced GNOME 3 options
 
-License:        GPLv3
-URL:            https://wiki.gnome.org/Apps/GnomeTweakTool
-Source0:        https://download.gnome.org/sources/%{name}/%{major_version}/%{name}-%{version}.tar.xz
+# Software is GPLv3, Appdata file is CC0-1.0
+License:        GPLv3 and CC0
+URL:            https://wiki.gnome.org/action/show/Apps/Tweaks
+Source0:        https://download.gnome.org/sources/%{name_new}/%{majorversion}/%{name_new}-%{version}.tar.xz
+Patch0:         port-to-python2.patch
 
-Patch0: 0001-gshellwrapper-Add-missing-extension-state-and-type.patch
-Patch1: 0002-gshellwrapper-Proxy-the-extension-status-changed-sig.patch
-Patch2: 0003-shell_extensions-Add-remove-tweaks-as-extensions-are.patch
-Patch3: 0004-shell_extensions-Add-a-sort-func-to-keep-the-list-or.patch
-Patch4: 0005-ExtensionInstaller-load-extension-after-installing-i.patch
-Patch5: 0006-shell_extensions-SESSION_MODE-extensions-can-t-be-en.patch
-Patch6: 0007-GSettingsFontButtonTweak-filter-out-fonts-that-gtk-3.patch
-Patch7: 0008-font-Remove-document-font-tweak-since-nothing-honors.patch
-# https://gitlab.gnome.org/GNOME/gnome-tweaks/commit/34d6d451d7c25482c65c09220ef979aae8101d9d
-Patch8: gnome-tweak-tool-remove-scaling-factor.patch
-
-BuildArch:      noarch
-BuildRequires:  intltool
-BuildRequires:  pkgconfig(gsettings-desktop-schemas) >= %{gsettings_desktop_schemas_version}
-BuildRequires:  pkgconfig(gtk+-3.0)
-BuildRequires:  pkgconfig(pygobject-3.0)
 BuildRequires:  desktop-file-utils
+BuildRequires:  gettext
 BuildRequires:  libappstream-glib
-Requires:       gnome-shell
+BuildRequires:  meson
+Requires:       gnome-desktop3
+Requires:       gnome-settings-daemon
+Requires:       gnome-shell >= 3.24
 Requires:       gnome-shell-extension-user-theme
-Requires:       gsettings-desktop-schemas >= %{gsettings_desktop_schemas_version}
-Requires:       pygobject3
+Requires:       gobject-introspection
+Requires:       gsettings-desktop-schemas >= 3.27.90
+Requires:       gtk3 >= 3.12
+Requires:       libnotify
+Requires:       libsoup
+Requires:       mutter
+Requires:       pango
+Provides:       gnome-tweak-tool = %{version}.%{release}
+Obsoletes:      gnome-tweak-tool < 3.27.3-4
+BuildArch:      noarch
 
 %description
-GNOME Tweak Tool is an application for changing the advanced settings
-of GNOME 3.
+GNOME Tweaks allows adjusting advanced configuration settings in GNOME 3. This
+includes things like the fonts used in user interface elements, alternative user
+interface themes, changes in window management behavior, GNOME Shell appearance
+and extension, etc.
 
-Features:
-* Install and switch gnome-shell themes
-* Switch gtk/icon/cursor themes
-* Switch window manager themes
-* Change:
-        * The user-interface and titlebar fonts
-        * Icons in menus and buttons
-        * Behavior on laptop lid close
-        * Shell font size
-        * File manager desktop icons
-        * Titlebar click action
-        * Shell clock to show date
-        * Font hinting and antialiasing 
 
 %prep
-%setup -q
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-
-autoreconf -i -f
+%setup -q -n gnome-tweaks-%{version}
+%patch0 -p1 -b .py3
 
 %build
-PYTHON=%{__python}
-export PYTHON
-%configure
-make %{?_smp_mflags}
+%meson
+%meson_build
 
 
 %install
-PYTHON=%{__python}
-export PYTHON
-%make_install
+%meson_install
 
-sed -i '1s|^#!/usr/bin/env python|#!%{__python}|' $RPM_BUILD_ROOT%{_bindir}/%{name}
+sed -i '1s|^#!/usr/bin/env python|#!%{__python}|' $RPM_BUILD_ROOT%{_bindir}/%{name_new}
 
 # Update the screenshot shown in the software center
 #
@@ -86,18 +60,18 @@ sed -i '1s|^#!/usr/bin/env python|#!%{__python}|' $RPM_BUILD_ROOT%{_bindir}/%{na
 #
 # See http://people.freedesktop.org/~hughsient/appdata/#screenshots for more details.
 #
-appstream-util replace-screenshots $RPM_BUILD_ROOT%{_datadir}/appdata/gnome-tweak-tool.appdata.xml \
+appstream-util replace-screenshots $RPM_BUILD_ROOT%{_datadir}/metainfo/org.gnome.tweaks.appdata.xml \
   https://raw.githubusercontent.com/hughsie/fedora-appstream/master/screenshots-extra/gnome-tweak-tool/a.png \
-  https://raw.githubusercontent.com/hughsie/fedora-appstream/master/screenshots-extra/gnome-tweak-tool/b.png 
+  https://raw.githubusercontent.com/hughsie/fedora-appstream/master/screenshots-extra/gnome-tweak-tool/b.png
 
-%find_lang %{name}
+%find_lang %{name_new}
 
 
 %check
 # Leave the desktop file validation, but don't return an error value ("Phanteon"
 # value not supported yet by validator in "OnlyShowIn" key)
-desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/%{name}.desktop || true
-
+desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/*.desktop || true
+appstream-util validate-relax --nonet $RPM_BUILD_ROOT/%{_datadir}/metainfo/*.appdata.xml
 
 %post
 /bin/touch --no-create %{_datadir}/icons/hicolor/ &>/dev/null || :
@@ -114,20 +88,28 @@ fi
 /usr/bin/gtk-update-icon-cache -f %{_datadir}/icons/hicolor &>/dev/null || :
 
 
-%files -f %{name}.lang
-%license COPYING
-%doc AUTHORS NEWS README
-%{_bindir}/%{name}
+%files -f %{name_new}.lang
+%doc AUTHORS NEWS README.md
+%license LICENSES/
+%{_bindir}/%{name_new}
 %{_libexecdir}/gnome-tweak-tool-lid-inhibitor
 %{python_sitelib}/gtweak/
-%{_datadir}/appdata/%{name}.appdata.xml
-%{_datadir}/applications/%{name}.desktop
-%{_datadir}/%{name}/
-%{_datadir}/icons/hicolor/*/apps/%{name}.png
-%{_datadir}/icons/hicolor/scalable/apps/gnome-tweak-tool-symbolic.svg
+%{_datadir}/metainfo/*.appdata.xml
+%{_datadir}/applications/*.desktop
+%{_datadir}/%{name_new}/
+%{_datadir}/icons/hicolor/*/apps/*.png
+%{_datadir}/icons/hicolor/scalable/apps/*.svg
 
 
 %changelog
+* Thu Jun 14 2018 Carlos Soriano <csoriano@redhat.com> - 3.28.1-2
+- Port to python2
+- Resolves: #1590848
+
+* Fri Jun 08 2018 Richard Hughes <rhughes@redhat.com> - 3.28.1-1
+- Update to 3.28.1
+- Resolves: #1568638
+
 * Fri Apr 13 2018 Kalev Lember <klember@redhat.com> - 3.22.0-2
 - Remove scaling factor setting, moved to control-center in RHEL 7.5
 - Resolves: #1567040
