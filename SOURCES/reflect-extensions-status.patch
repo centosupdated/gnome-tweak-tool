@@ -1,0 +1,36 @@
+From 768400538b0b90699179d9f7643319ea000a18d6 Mon Sep 17 00:00:00 2001
+From: Carlos Soriano <csoriano@redhat.com>
+Date: Tue, 23 Apr 2019 15:16:17 +0200
+Subject: [PATCH] Reflect extension status in the UI
+
+---
+ gtweak/tweaks/tweak_group_shell_extensions.py | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/gtweak/tweaks/tweak_group_shell_extensions.py b/gtweak/tweaks/tweak_group_shell_extensions.py
+index 8ef4bf8..329cd5b 100644
+--- a/gtweak/tweaks/tweak_group_shell_extensions.py
++++ b/gtweak/tweaks/tweak_group_shell_extensions.py
+@@ -113,7 +113,8 @@ class _ShellExtensionTweak(Gtk.ListBoxRow, Tweak):
+         if state == GnomeShell.EXTENSION_STATE["ENABLED"] or \
+            state == GnomeShell.EXTENSION_STATE["DISABLED"] or \
+            state == GnomeShell.EXTENSION_STATE["INITIALIZED"]:
+-            sensitive = True
++            if ext.get("type") != GnomeShell.EXTENSION_TYPE["SESSION_MODE"]:
++                sensitive = True
+         elif state == GnomeShell.EXTENSION_STATE["DOWNLOADING"]:
+             info = _("Extension downloading")
+         elif state == GnomeShell.EXTENSION_STATE["ERROR"]:
+@@ -144,7 +145,8 @@ class _ShellExtensionTweak(Gtk.ListBoxRow, Tweak):
+         sw = Gtk.Switch(sensitive=sensitive)
+         sw.props.vexpand = False
+         sw.props.valign = Gtk.Align.CENTER
+-        sw.set_active(self._shell.extension_is_active(state, uuid))
++        sw.set_active(self._shell.extension_is_active(state, uuid) or
++                      ext.get("type") == GnomeShell.EXTENSION_TYPE["SESSION_MODE"])
+         sw.connect('notify::active', self._on_extension_toggled, uuid)
+         self.hbox.pack_start(sw, False, False, 0)
+ 
+--
+libgit2 0.26.0
+
