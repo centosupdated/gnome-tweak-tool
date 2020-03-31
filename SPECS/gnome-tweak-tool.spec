@@ -5,7 +5,7 @@
 
 Name:           gnome-tweak-tool
 Version:        3.28.1
-Release:        2%{?dist}.2
+Release:        7%{?dist}
 Summary:        Customize advanced GNOME 3 options
 
 # Software is GPLv3, Appdata file is CC0-1.0
@@ -14,6 +14,9 @@ URL:            https://wiki.gnome.org/action/show/Apps/Tweaks
 Source0:        https://download.gnome.org/sources/%{name_new}/%{majorversion}/%{name_new}-%{version}.tar.xz
 Patch0:         port-to-python2.patch
 Patch1:         fix-keyboard-panel-crash.patch
+Patch2:         reflect-extensions-status.patch
+Patch3:         desktop-icons-classic-mode.patch
+Patch4:         set-rows-not-activatable.patch
 
 BuildRequires:  desktop-file-utils
 BuildRequires:  gettext
@@ -45,6 +48,9 @@ and extension, etc.
 %setup -q -n gnome-tweaks-%{version}
 %patch0 -p1 -b .py3
 %patch1 -p1
+%patch2 -p1
+%patch3 -p1 -b .desktop-icons-classic-mode
+%patch4 -p1 -b .set-rows-not-activatable
 
 %build
 %meson
@@ -104,17 +110,24 @@ fi
 
 
 %changelog
-* Tue Jan 22 2019 Carlos Soriano <csoriano@redhat.com> - 3.28.1-2
-- Fix release numbers for z-stream
-- Resolves: #1667991 #1664791
+* Tue Jan 14 2020 Milan Crha <mcrha@redhat.com> - 3.28.1-7
+- Resolves: #1789491 (Extensions panel is empty)
+
+* Wed Aug 14 2019 Milan Crha <mcrha@redhat.com> - 3.28.1-6
+- Resolves: #1460768 (Cannot hide desktop icons in classic mode)
+- Resolves: #1607839 (Invisible panel is made visible on click between Setting and Toggle button)
+
+* Wed May 22 2019 Carlos Soriano <csoriano@redhat.com> - 3.28.1-5
+- Reflect extension status in the UI
+- Resolves: #1474852
 
 * Mon Jan 21 2019 Carlos Soriano <csoriano@redhat.com> - 3.28.1-4
 - Fix keyboard panel crashes
-- Resolves: #1667991
+- Resolves: #1667421
 
 * Mon Dec 17 2018 Carlos Soriano <csoriano@redhat.com> - 3.28.1-3
 - Fixes to port to python2
-- Resolves: #1664791
+- Resolves: #1610335
 
 * Thu Jun 14 2018 Carlos Soriano <csoriano@redhat.com> - 3.28.1-2
 - Port to python2
