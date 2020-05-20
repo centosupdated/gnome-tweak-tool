@@ -4,9 +4,24 @@ Date: Tue, 23 Apr 2019 15:16:17 +0200
 Subject: [PATCH] Reflect extension status in the UI
 
 ---
+ gtweak/gshellwrapper.py                       | 3 ++-
  gtweak/tweaks/tweak_group_shell_extensions.py | 6 ++++--
- 1 file changed, 4 insertions(+), 2 deletions(-)
+ 2 files changed, 6 insertions(+), 3 deletions(-)
 
+diff --git a/gtweak/gshellwrapper.py b/gtweak/gshellwrapper.py
+index d654f88..ef1873a 100644
+--- a/gtweak/gshellwrapper.py
++++ b/gtweak/gshellwrapper.py
+@@ -81,7 +81,8 @@ class GnomeShell:
+ 
+     EXTENSION_TYPE = {
+         "SYSTEM"        :   1,
+-        "PER_USER"      :   2
++        "PER_USER"      :   2,
++        "SESSION_MODE"  :   3
+     }
+ 
+     DATA_DIR = os.path.join(GLib.get_user_data_dir(), "gnome-shell")
 diff --git a/gtweak/tweaks/tweak_group_shell_extensions.py b/gtweak/tweaks/tweak_group_shell_extensions.py
 index 8ef4bf8..329cd5b 100644
 --- a/gtweak/tweaks/tweak_group_shell_extensions.py

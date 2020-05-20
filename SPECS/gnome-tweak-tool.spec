@@ -5,7 +5,7 @@
 
 Name:           gnome-tweak-tool
 Version:        3.28.1
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Customize advanced GNOME 3 options
 
 # Software is GPLv3, Appdata file is CC0-1.0
@@ -110,6 +110,9 @@ fi
 
 
 %changelog
+* Tue Jan 14 2020 Milan Crha <mcrha@redhat.com> - 3.28.1-7
+- Resolves: #1789491 (Extensions panel is empty)
+
 * Wed Aug 14 2019 Milan Crha <mcrha@redhat.com> - 3.28.1-6
 - Resolves: #1460768 (Cannot hide desktop icons in classic mode)
 - Resolves: #1607839 (Invisible panel is made visible on click between Setting and Toggle button)
